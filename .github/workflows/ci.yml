@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    name: Format check
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install clang-format
+        run: sudo apt-get update && sudo apt-get install -y clang-format
+
+      - name: Check formatting
+        run: |
+          clang-format --version
+          files=$(git ls-files '*.c' '*.h')
+          if [ -z "$files" ]; then
+            echo "No C sources yet, skipping."
+            exit 0
+          fi
+          clang-format --dry-run --Werror $files
+
+  static-analysis:
+    name: Static analysis
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install cppcheck
+        run: sudo apt-get update && sudo apt-get install -y cppcheck
+
+      - name: Run cppcheck
+        run: |
+          cppcheck --version
+          files=$(git ls-files '*.c')
+          if [ -z "$files" ]; then
+            echo "No C sources yet, skipping."
+            exit 0
+          fi
+          cppcheck --std=c11 --enable=warning,style,performance,portability \
+                   --inline-suppr --error-exitcode=1 $files
+
+  toolchain:
+    name: Toolchain
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Install Arm GNU Toolchain
+        uses: carlosperate/arm-none-eabi-gcc-action@v1
+        with:
+          release: '15.3.Rel1'
+
+      - name: Show toolchain version
+        run: arm-none-eabi-gcc --version

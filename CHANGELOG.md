@@ -10,3 +10,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Project skeleton: README, license, editor and formatting configuration.
+- CI pipeline in GitHub Actions: format check, static analysis, toolchain setup.
+- Pull request template.
